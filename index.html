@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Belinay'ın Ders Takip Defteri ✨</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Pacifico&display=swap');
+
+  :root {
+    --pink:     #FF6B9D;
+    --pink-lt:  #FFB3D1;
+    --purple:   #A855F7;
+    --purple-lt:#E9D5FF;
+    --lilac:    #F3E8FF;
+    --mint:     #6EE7B7;
+    --yellow:   #FDE68A;
+    --bg:       #FFF0F8;
+    --card:     #FFFFFF;
+    --text:     #3B1F4A;
+    --muted:    #9D7DB5;
+    --done:     #10B981;
+    --radius:   16px;
+    --shadow:   0 4px 20px rgba(168,85,247,.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #FF6B9D 0%, #A855F7 60%, #7C3AED 100%);
+    padding: 28px 24px 80px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.08'%3E%3Ccircle cx='30' cy='30' r='10'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  header h1 {
+    font-family: 'Pacifico', cursive;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    color: #fff;
+    text-shadow: 0 2px 8px rgba(0,0,0,.2);
+    position: relative;
+  }
+  header p {
+    color: rgba(255,255,255,.85);
+    font-size: 1rem;
+    margin-top: 8px;
+    font-weight: 600;
+    position: relative;
+  }
+  .stars-deco {
+    font-size: 1.4rem;
+    letter-spacing: 4px;
+    margin-top: 6px;
+    position: relative;
+  }
+
+  /* ── TABS ── */
+  .tabs-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-top: -36px;
+    position: relative;
+    z-index: 10;
+    padding: 0 16px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: #fff;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: .9rem;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(168,85,247,.2);
+    transition: all .2s;
+    color: var(--muted);
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #FF6B9D, #A855F7);
+    color: #fff;
+    transform: translateY(-2px);
+  }
+  .tab-btn:hover:not(.active) { transform: translateY(-2px); color: var(--purple); }
+
+  /* ── MAIN ── */
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  /* ── PROGRESS CARD ── */
+  .progress-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+  }
+  .progress-card h3 { font-size: 1rem; font-weight: 800; flex: 1 1 100%; color: var(--purple); }
+  .prog-subject { flex: 1 1 160px; }
+  .prog-subject .label { font-size: .78rem; font-weight: 700; color: var(--muted); margin-bottom: 5px; display: flex; justify-content: space-between; }
+  .prog-bar { height: 12px; background: var(--lilac); border-radius: 99px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 99px; transition: width .5s ease; }
+  .prog-fill.sosyal  { background: linear-gradient(90deg, #FF6B9D, #F9A8D4); }
+  .prog-fill.mat     { background: linear-gradient(90deg, #A855F7, #C084FC); }
+  .prog-fill.fen     { background: linear-gradient(90deg, #6EE7B7, #34D399); }
+  .prog-fill.turkce  { background: linear-gradient(90deg, #FDE68A, #FCD34D); }
+
+  /* ── SECTION ── */
+  .section { display: none; }
+  .section.visible { display: block; }
+
+  /* ── DATE HEADER ── */
+  .week-group { margin-bottom: 28px; }
+  .week-label {
+    font-size: .78rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    padding-left: 4px;
+  }
+
+  /* ── DAY CARD ── */
+  .day-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: 0 2px 12px rgba(168,85,247,.1);
+    margin-bottom: 10px;
+    overflow: hidden;
+    border-left: 5px solid var(--pink-lt);
+    transition: box-shadow .2s;
+  }
+  .day-card:hover { box-shadow: var(--shadow); }
+  .day-card.today { border-left-color: var(--purple); }
+  .day-card.holiday { border-left-color: var(--yellow); opacity: .8; }
+  .day-card.weekend { border-left-color: #E5E7EB; background: #FAFAFA; }
+  .day-card.all-done { border-left-color: var(--done); }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    cursor: pointer;
+    gap: 12px;
+    user-select: none;
+  }
+  .day-date {
+    min-width: 90px;
+  }
+  .day-date .dow {
+    font-size: .72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--muted);
+  }
+  .day-date .dnum {
+    font-size: 1.1rem;
+    font-weight: 900;
+    color: var(--text);
+    line-height: 1.1;
+  }
+  .day-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--lilac);
+    color: var(--purple);
+    font-size: .72rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 99px;
+  }
+  .day-badge.tatil { background: #FEF3C7; color: #D97706; }
+  .day-badge.done  { background: #D1FAE5; color: #065F46; }
+
+  .day-tasks { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .task-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: .78rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all .15s;
+    border: 2px solid transparent;
+  }
+  .task-pill:hover { transform: scale(1.05); }
+  .task-pill.sosyal  { background: #FFF0F6; color: #BE185D; border-color: #FBCFE8; }
+  .task-pill.mat     { background: #F5F3FF; color: #7C3AED; border-color: #DDD6FE; }
+  .task-pill.fen     { background: #ECFDF5; color: #065F46; border-color: #A7F3D0; }
+  .task-pill.turkce  { background: #FFFBEB; color: #B45309; border-color: #FDE68A; }
+  .task-pill.checked { opacity: .5; text-decoration: line-through; }
+  .task-pill .check-icon { font-size: .9rem; }
+
+  .day-expand-icon { margin-left: auto; color: var(--muted); font-size: 1rem; transition: transform .2s; }
+  .day-card.open .day-expand-icon { transform: rotate(180deg); }
+
+  .day-body { padding: 0 16px 14px; display: none; }
+  .day-card.open .day-body { display: block; }
+
+  .task-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--lilac);
+  }
+  .task-row:last-child { border-bottom: none; }
+  .task-row label { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; font-size: .88rem; font-weight: 600; }
+  .task-row input[type=checkbox] { display: none; }
+  .custom-cb {
+    width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--pink-lt);
+    display: grid; place-items: center; flex-shrink: 0; transition: all .15s;
+    font-size: .8rem; background: #fff;
+  }
+  .task-row input[type=checkbox]:checked + .custom-cb {
+    background: var(--done); border-color: var(--done); color: #fff;
+  }
+  .task-row.done-row label { text-decoration: line-through; color: var(--muted); }
+  .subj-tag {
+    font-size: .68rem; font-weight: 800; padding: 2px 8px; border-radius: 99px; flex-shrink: 0;
+  }
+  .subj-tag.sosyal { background: #FBCFE8; color: #BE185D; }
+  .subj-tag.mat    { background: #DDD6FE; color: #7C3AED; }
+  .subj-tag.fen    { background: #A7F3D0; color: #065F46; }
+  .subj-tag.turkce { background: #FDE68A; color: #B45309; }
+  .type-tag {
+    font-size: .65rem; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: var(--lilac); color: var(--purple);
+  }
+
+  /* ── EMPTY STATE ── */
+  .empty { text-align: center; padding: 50px 20px; color: var(--muted); }
+  .empty .emoji { font-size: 3rem; }
+  .empty p { font-size: .9rem; margin-top: 8px; }
+
+  /* ── MOTIVASYON ── */
+  .moti-bar {
+    background: linear-gradient(135deg, #FF6B9D22, #A855F722);
+    border: 2px dashed var(--pink-lt);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: .95rem;
+    font-weight: 700;
+    color: var(--purple);
+  }
+
+  /* ── FOOTER ── */
+  footer { text-align: center; padding: 20px; font-size: .78rem; color: var(--muted); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 540px) {
+    .day-header { flex-wrap: wrap; }
+    .day-tasks { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📚 Belinay'ın Ders Takip Defteri</h1>
+  <p>5. Sınıf Yaz Dönemi · 2026</p>
+  <div class="stars-deco">⭐ 🌸 ⭐ 🌸 ⭐</div>
+</header>
+
+<div class="tabs-wrapper">
+  <button class="tab-btn active" onclick="showTab('hepsi')">🗓 Tümü</button>
+  <button class="tab-btn" onclick="showTab('sosyal')">🌍 Sosyal</button>
+  <button class="tab-btn" onclick="showTab('mat')">🔢 Matematik</button>
+  <button class="tab-btn" onclick="showTab('fen')">🔬 Fen</button>
+  <button class="tab-btn" onclick="showTab('turkce')">📖 Türkçe</button>
+  <button class="tab-btn" onclick="showTab('istatistik')">📊 İlerleme</button>
+</div>
+
+<main>
+  <div class="moti-bar" id="motiBar">🌸 Yükleniyoruz... 🌸</div>
+
+  <!-- TÜME GENEL -->
+  <div id="tab-hepsi"   class="section visible"></div>
+  <div id="tab-sosyal"  class="section"></div>
+  <div id="tab-mat"     class="section"></div>
+  <div id="tab-fen"     class="section"></div>
+  <div id="tab-turkce"  class="section"></div>
+  <div id="tab-istatistik" class="section">
+    <div class="progress-card">
+      <h3>📊 Toplam İlerleme</h3>
+      <div class="prog-subject">
+        <div class="label"><span>🌍 Sosyal</span><span id="pct-sosyal">0%</span></div>
+        <div class="prog-bar"><div class="prog-fill sosyal" id="bar-sosyal" style="width:0%"></div></div>
+      </div>
+      <div class="prog-subject">
+        <div class="label"><span>🔢 Matematik</span><span id="pct-mat">0%</span></div>
+        <div class="prog-bar"><div class="prog-fill mat" id="bar-mat" style="width:0%"></div></div>
+      </div>
+      <div class="prog-subject">
+        <div class="label"><span>🔬 Fen</span><span id="pct-fen">0%</span></div>
+        <div class="prog-bar"><div class="prog-fill fen" id="bar-fen" style="width:0%"></div></div>
+      </div>
+      <div class="prog-subject">
+        <div class="label"><span>📖 Türkçe</span><span id="pct-turkce">0%</span></div>
+        <div class="prog-bar"><div class="prog-fill turkce" id="bar-turkce" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div id="stats-detail"></div>
+  </div>
+</main>
+
+<footer>Belinay için ❤️ · Her gün bir adım daha ileriye! 🌟</footer>
+
+<script>
+// ─── VERİ ──────────────────────────────────────────────────────────────────
+// Kaynak: belinay_.xlsx (SOSYAL sayfası)
+// Sütunlar: [tarih, sosyal_video, sosyal_test, mat_video, mat_test, fen_video, fen_test, turkce_video, turkce_test]
+
+const RAW = [
+  ["2026-06-22","1,2,3","1.2","17",null,"1.2","1.ÜNİTE 1,2","1.2",null],
+  ["2026-06-23",null,"3.4","18",null,"3","1.ÜNİTE 3,4","3.4",null],
+  ["2026-06-24",null,"5.6","19",null,null,"1.ÜNİTE 5,6","5.6",null],
+  ["2026-06-25",null,"7.8","20","2.TEMA 1,2",null,"1.ÜNİTE 7,8","7.8",null],
+  ["2026-06-26",null,"9","21","2.TEMA 3",null,"1.ÜNİTE 9,10","9.1",null],
+  ["2026-06-27",null,null,null,null,null,null,null,null],
+  ["2026-06-28",null,"TATİL",null,null,null,null,null,null],
+  ["2026-06-29",null,"ÜDS","22.23","2.TEMA 4",null,"1.ÜNİTE 11,12","11,12,13",null],
+  ["2026-06-30","4",null,"24","2.TEMA 5",null,"1.ÜNİTE 13,14",null,null],
+  ["2026-07-01","5",null,"25","2.TEMA 6,7",null,"1.ÜNİTE 15,16",null,null],
+  ["2026-07-02","6.7",null,"26","2.TEMA 8,9","4",null,null,null],
+  ["2026-07-03",null,"2.ÜNİTE 1,2","27","2.TEMA 10","5",null,null,null],
+  ["2026-07-04",null,null,null,null,null,null,null,null],
+  ["2026-07-05",null,null,null,null,null,null,null,null],
+  ["2026-07-06",null,"2.ÜNİTE 3,4","28","2.TEMA 11","6",null,null,null],
+  ["2026-07-07",null,"2.ÜNİTE 5,6","29.3","2.TEMA 13,14,15","7",null,null,null],
+  ["2026-07-08",null,"2.ÜNİTE 7,8","31.32","2.TEMA 12",null,"2.ÜNİTE 1,2",null,null],
+  ["2026-07-09",null,"2.ÜNİTE 9,10",null,"TİS",null,null,null,null],
+  ["2026-07-10",null,"2.ÜNİTE 11,12","1","1.TEMA 1,2",null,null,null,null],
+  ["2026-07-11",null,null,null,null,null,null,null,null],
+  ["2026-07-12",null,null,null,null,null,null,null,null],
+  ["2026-07-13",null,"2.ÜNİTE 13,14","2.3","1.TEMA 3",null,null,null,null],
+  ["2026-07-14",null,"ÜDS","4",null,null,null,null,null],
+  ["2026-07-15","7.8",null,"5",null,null,null,null,null],
+  ["2026-07-16","9",null,"6",null,null,null,null,null],
+  ["2026-07-17","10",null,"7",null,null,null,null,null],
+  ["2026-07-18",null,null,null,null,null,null,null,null],
+  ["2026-07-19",null,null,null,null,null,null,null,null],
+  ["2026-07-20","11",null,"8",null,null,null,null,null],
+  ["2026-07-21",null,"3.ÜNİTE 1,2","9",null,null,null,null,null],
+  ["2026-07-22",null,"3.ÜNİTE 3,4","10",null,null,null,null,null],
+  ["2026-07-23",null,"3.ÜNİTE 5,6",null,"1.TEMA 4,5",null,null,null,null],
+  ["2026-07-24",null,"3.ÜNİTE 7,8",null,"1.TEMA 6,7",null,null,null,null],
+  ["2026-07-25",null,null,null,null,null,null,null,null],
+  ["2026-07-26",null,null,null,null,null,null,null,null],
+  ["2026-07-27",null,"3.ÜNİTE 9,10",null,"1.TEMA 8,9",null,null,null,null],
+  ["2026-07-28",null,"3.ÜNİTE 11,12",null,"1.TEMA 10,11",null,null,null,null],
+  ["2026-07-29",null,"3.ÜNİTE 13",null,"1.TEMA 11,12,13,14",null,null,null,null],
+  ["2026-07-30",null,"ÜDS","13.14",null,null,null,null,null],
+  ["2026-07-31","12",null,"15.16","1.TEMA 15,16",null,null,null,null],
+  ["2026-08-01",null,null,null,null,null,null,null,null],
+  ["2026-08-02",null,null,null,null,null,null,null,null],
+  ["2026-08-03","13,14,15",null,null,"1.TEMA 17,18,19",null,null,null,null],
+  ["2026-08-04",null,"4.ÜNİTE 1,2",null,"TİS",null,null,null,null],
+  ["2026-08-05",null,"4.ÜNİTE 3,4","33.34",null,null,null,null,null],
+  ["2026-08-06",null,"4.ÜNİTE 5,6","35.36",null,null,null,null,null],
+  ["2026-08-07",null,"4.ÜNİTE 7,8","37.38",null,null,null,null,null],
+  ["2026-08-08",null,null,null,null,null,null,null,null],
+  ["2026-08-09",null,null,null,null,null,null,null,null],
+  ["2026-08-10",null,"4.ÜNİTE 9,10",null,"3.TEMA 1,2",null,null,null,null],
+  ["2026-08-11",null,"4.ÜNİTE 11,12",null,"3.TEMA 3,4",null,null,null,null],
+  ["2026-08-12",null,"4.ÜNİTE 13,14",null,"3.TEMA 5,6",null,null,null,null],
+  ["2026-08-13",null,"4.ÜNİTE 15",null,"3.TEMA 7",null,null,null,null],
+  ["2026-08-14","16.17",null,null,"TİS",null,null,null,null],
+  ["2026-08-15",null,null,null,null,null,null,null,null],
+  ["2026-08-16",null,null,null,null,null,null,null,null],
+  ["2026-08-17","18",null,"39.4",null,null,null,null,null],
+  ["2026-08-18","19",null,"41.42",null,null,null,null,null],
+  ["2026-08-19","20",null,"43.44",null,null,null,null,null],
+  ["2026-08-20",null,"5.ÜNİTE 1,2","45.46",null,null,null,null,null],
+  ["2026-08-21",null,"5.ÜNİTE 3,4","47,48,49",null,null,null,null,null],
+  ["2026-08-22",null,null,null,null,null,null,null,null],
+  ["2026-08-23",null,null,null,null,null,null,null,null],
+  ["2026-08-24",null,"5.ÜNİTE 5,6","50.51",null,null,null,null,null],
+  ["2026-08-25",null,"5.ÜNİTE 7,8",null,"4.TEMA 1,2",null,null,null,null],
+  ["2026-08-26",null,"5.ÜNİTE 9,10",null,"4.TEMA 3,4",null,null,null,null],
+  ["2026-08-27",null,"5.ÜNİTE 11,12",null,"4.TEMA 5,6",null,null,null,null],
+  ["2026-08-28",null,"5.ÜNİTE 13,14",null,"4.TEMA 7,8",null,null,null,null],
+  ["2026-08-29",null,null,null,null,null,null,null,null],
+  ["2026-08-30",null,null,null,null,null,null,null,null],
+  ["2026-08-31",null,"ÜDS",null,"4.TEMA 9,10",null,null,null,null],
+  ["2026-09-01",null,"6.ÜNİTE 1,2",null,"4.TEMA 11",null,null,null,null],
+  ["2026-09-02",null,"6.ÜNİTE 3,4",null,"TİS",null,null,null,null],
+  ["2026-09-03",null,"6.ÜNİTE 5,6","52,53,54",null,null,null,null,null],
+  ["2026-09-04",null,"6.ÜNİTE 7,8","55,56,57",null,null,null,null,null],
+  ["2026-09-05",null,"6.ÜNİTE 9",null,null,null,null,null,null],
+  ["2026-09-06",null,null,null,null,null,null,null,null],
+  ["2026-09-07",null,null,"58,59,60",null,null,null,null,null],
+  ["2026-09-08",null,null,"61",null,null,null,null,null],
+  ["2026-09-09",null,null,"62.63",null,null,null,null,null],
+  ["2026-09-10",null,null,"64.65",null,null,null,null,null],
+  ["2026-09-11",null,null,"66,67,68",null,null,null,null,null],
+  ["2026-09-12",null,null,null,null,null,null,null,null],
+  ["2026-09-13",null,null,null,null,null,null,null,null],
+  ["2026-09-14",null,null,null,"5.TEMA 1,2",null,null,null,null],
+  ["2026-09-15",null,null,null,"5.TEMA 3,4",null,null,null,null],
+  ["2026-09-16",null,null,null,"5.TEMA 5,6",null,null,null,null],
+  ["2026-09-17",null,null,null,"5.TEMA 7,8",null,null,null,null],
+  ["2026-09-18",null,null,null,"5.TEMA 9+TİS",null,null,null,null],
+  ["2026-09-21",null,null,null,"6.TEMA 1,2",null,null,null,null],
+  ["2026-09-22",null,null,null,"6.TEMA 3,4",null,null,null,null],
+  ["2026-09-23",null,null,null,"6.TEMA 5,6",null,null,null,null],
+  ["2026-09-24",null,null,null,"6.TEMA 7,8",null,null,null,null],
+  ["2026-09-25",null,null,null,"6.TEMA 9+TİS",null,null,null,null],
+  ["2026-09-28",null,null,null,"7.TEMA 1,2",null,null,null,null],
+  ["2026-09-29",null,null,null,"7.TEMA 3,4",null,null,null,null],
+];
+
+const TR_MONTHS = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+const TR_DAYS   = ["Paz","Pzt","Sal","Çar","Per","Cum","Cmt"];
+const MOTIS = [
+  "Bugün de harika gidecek! 🌟",
+  "Her adım seni ileri taşıyor! 🚀",
+  "Belinay, sen çok çalışkansın! 💪",
+  "Az kaldı, devam et! 🏆",
+  "Bugün öğrendiğin şeyler seni daha güçlü yapıyor! ✨",
+  "Mükemmel bir iş çıkarıyorsun! 🌸",
+  "Hedeflerine adım adım yaklaşıyorsun! 🎯",
+];
+
+function todayStr(){
+  const d = new Date();
+  return d.toISOString().slice(0,10);
+}
+
+// ─── GÖREV OLUŞTUR ──────────────────────────────────────────────────────────
+function buildTasks(row){
+  // [sosyal_vid, sosyal_test, mat_vid, mat_test, fen_vid, fen_test, turkce_vid, turkce_test]
+  const cols = [
+    {subj:"sosyal", type:"video", emoji:"📹", val:row[1]},
+    {subj:"sosyal", type:"test",  emoji:"📝", val:row[2]},
+    {subj:"mat",    type:"video", emoji:"📹", val:row[3]},
+    {subj:"mat",    type:"test",  emoji:"📝", val:row[4]},
+    {subj:"fen",    type:"video", emoji:"📹", val:row[5]},
+    {subj:"fen",    type:"test",  emoji:"📝", val:row[6]},
+    {subj:"turkce", type:"video", emoji:"📹", val:row[7]},
+    {subj:"turkce", type:"test",  emoji:"📝", val:row[8]},
+  ];
+  return cols.filter(c => c.val && c.val !== null);
+}
+
+// ─── LOCAL STORAGE ───────────────────────────────────────────────────────────
+function keyFor(date, subj, type, val){
+  return `bl_${date}_${subj}_${type}_${val}`;
+}
+function isChecked(date, subj, type, val){
+  return localStorage.getItem(keyFor(date,subj,type,val)) === '1';
+}
+function toggleCheck(date, subj, type, val){
+  const k = keyFor(date,subj,type,val);
+  if(localStorage.getItem(k)==='1') localStorage.removeItem(k);
+  else localStorage.setItem(k,'1');
+  updateProgress();
+}
+
+// ─── RENDER ─────────────────────────────────────────────────────────────────
+const SUBJ_LABELS = {sosyal:"Sosyal",mat:"Matematik",fen:"Fen",turkce:"Türkçe"};
+const SUBJ_EMOJI  = {sosyal:"🌍",mat:"🔢",fen:"🔬",turkce:"📖"};
+
+function formatDate(str){
+  const d = new Date(str+'T00:00:00');
+  return {
+    dow: TR_DAYS[d.getDay()],
+    day: d.getDate(),
+    mon: TR_MONTHS[d.getMonth()],
+    year: d.getFullYear(),
+    dayOfWeek: d.getDay(),
+  };
+}
+
+function renderDay(row, tabFilter){
+  const dateStr = row[0];
+  const tasks   = buildTasks(row).filter(t => tabFilter==='hepsi' || t.subj===tabFilter);
+  const fd      = formatDate(dateStr);
+  const isToday = dateStr === todayStr();
+  const isTatil = tasks.some(t => t.val==='TATİL') || (row[2]==='TATİL');
+  const isWeekend = fd.dayOfWeek===0 || fd.dayOfWeek===6;
+  const allDone = tasks.length > 0 && tasks.every(t => isChecked(dateStr, t.subj, t.type, t.val));
+
+  if(tasks.length===0 && !isToday) return '';
+
+  const cardClass = ['day-card',
+    isToday?'today':'',
+    isTatil?'holiday':'',
+    isWeekend&&!isToday?'weekend':'',
+    allDone?'all-done':''
+  ].join(' ').trim();
+
+  const id = 'card-'+dateStr.replace(/-/g,'');
+
+  const pillsHtml = tasks.map(t => {
+    const chk = isChecked(dateStr,t.subj,t.type,t.val);
+    return `<span class="task-pill ${t.subj}${chk?' checked':''}" onclick="event.stopPropagation();togglePill('${dateStr}','${t.subj}','${t.type}','${t.val}','${id}')">
+      <span class="check-icon">${chk?'✅':t.emoji}</span>${SUBJ_LABELS[t.subj]}: ${t.val}
+    </span>`;
+  }).join('');
+
+  const rowsHtml = tasks.map(t => {
+    const chk = isChecked(dateStr,t.subj,t.type,t.val);
+    const cbId = `cb_${dateStr}_${t.subj}_${t.type}_${t.val}`.replace(/[^a-zA-Z0-9_]/g,'_');
+    return `<div class="task-row${chk?' done-row':''}" id="row_${cbId}">
+      <label for="${cbId}">
+        <input type="checkbox" id="${cbId}" ${chk?'checked':''} onchange="toggleFromCb('${dateStr}','${t.subj}','${t.type}','${t.val}','${id}')">
+        <div class="custom-cb">${chk?'✓':''}</div>
+        ${t.val}
+      </label>
+      <span class="subj-tag ${t.subj}">${SUBJ_EMOJI[t.subj]} ${SUBJ_LABELS[t.subj]}</span>
+      <span class="type-tag">${t.type==='video'?'📹 Video':'📝 Test'}</span>
+    </div>`;
+  }).join('');
+
+  let badge = '';
+  if(isToday) badge = `<span class="day-badge">📍 Bugün</span>`;
+  else if(allDone && tasks.length>0) badge = `<span class="day-badge done">✅ Tamam</span>`;
+  else if(isTatil) badge = `<span class="day-badge tatil">🎉 Tatil</span>`;
+
+  return `<div class="${cardClass}" id="${id}">
+    <div class="day-header" onclick="toggleCard('${id}')">
+      <div class="day-date">
+        <div class="dow">${fd.dow}</div>
+        <div class="dnum">${fd.day} ${fd.mon}</div>
+      </div>
+      <div class="day-tasks">${pillsHtml||'<span style="color:#ccc;font-size:.8rem;">Görev yok</span>'}</div>
+      ${badge}
+      <span class="day-expand-icon">▼</span>
+    </div>
+    <div class="day-body">
+      ${rowsHtml || '<p style="color:#ccc;font-size:.85rem;padding:4px 0;">Bu gün görev yok 🎈</p>'}
+    </div>
+  </div>`;
+}
+
+function toggleCard(id){
+  document.getElementById(id).classList.toggle('open');
+}
+
+function togglePill(date,subj,type,val,cardId){
+  toggleCheck(date,subj,type,val);
+  renderAll();
+}
+function toggleFromCb(date,subj,type,val,cardId){
+  toggleCheck(date,subj,type,val);
+  renderAll();
+}
+
+// Group by week
+function groupByWeek(rows){
+  const weeks = {};
+  rows.forEach(r=>{
+    const d = new Date(r[0]+'T00:00:00');
+    const mon = new Date(d); mon.setDate(d.getDate()-d.getDay()+1);
+    const wk = mon.toISOString().slice(0,10);
+    if(!weeks[wk]) weeks[wk]=[];
+    weeks[wk].push(r);
+  });
+  return weeks;
+}
+
+function renderSection(tabId, filter){
+  const el = document.getElementById('tab-'+tabId);
+  const dataRows = filter==='hepsi' ? RAW : RAW.filter(r=>buildTasks(r).some(t=>t.subj===filter));
+
+  if(dataRows.length===0){
+    el.innerHTML='<div class="empty"><div class="emoji">🔍</div><p>Bu ders için henüz görev yok.</p></div>';
+    return;
+  }
+
+  const weeks = groupByWeek(dataRows);
+  let html = '';
+  Object.entries(weeks).forEach(([wk, rows])=>{
+    const wkDate = new Date(wk+'T00:00:00');
+    const label = `${wkDate.getDate()} ${TR_MONTHS[wkDate.getMonth()]} haftası`;
+    const daysHtml = rows.map(r=>renderDay(r,filter)).join('');
+    if(daysHtml.trim()) html += `<div class="week-group"><div class="week-label">📅 ${label}</div>${daysHtml}</div>`;
+  });
+  el.innerHTML = html || '<div class="empty"><div class="emoji">🌸</div><p>Tüm görevler tamamlandı!</p></div>';
+}
+
+// ─── İSTATİSTİK ──────────────────────────────────────────────────────────────
+function updateProgress(){
+  const subjects = ['sosyal','mat','fen','turkce'];
+  subjects.forEach(s=>{
+    const tasks = [];
+    RAW.forEach(r=>{
+      buildTasks(r).filter(t=>t.subj===s).forEach(t=>tasks.push({date:r[0],...t}));
+    });
+    const done = tasks.filter(t=>isChecked(t.date,t.subj,t.type,t.val)).length;
+    const pct  = tasks.length ? Math.round(done/tasks.length*100) : 0;
+    const barEl = document.getElementById('bar-'+s);
+    const pctEl = document.getElementById('pct-'+s);
+    if(barEl){ barEl.style.width=pct+'%'; }
+    if(pctEl){ pctEl.textContent=pct+'%'; }
+  });
+}
+
+// ─── MOTİVASYON ──────────────────────────────────────────────────────────────
+function setMoti(){
+  const d = new Date();
+  const m = MOTIS[d.getDay() % MOTIS.length];
+  document.getElementById('motiBar').textContent = m;
+}
+
+// ─── TABS ────────────────────────────────────────────────────────────────────
+let currentTab = 'hepsi';
+function showTab(tab){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('visible'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('visible');
+  event.target.classList.add('active');
+  currentTab = tab;
+  if(tab !== 'istatistik') renderSection(tab, tab);
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+function renderAll(){
+  ['hepsi','sosyal','mat','fen','turkce'].forEach(t=>{
+    const filter = t;
+    renderSection(t, filter);
+  });
+  updateProgress();
+}
+
+// Auto-open today's card
+function openToday(){
+  const id = 'card-'+todayStr().replace(/-/g,'');
+  const el = document.getElementById(id);
+  if(el){ el.classList.add('open'); el.scrollIntoView({behavior:'smooth',block:'center'}); }
+}
+
+renderAll();
+setMoti();
+setTimeout(openToday, 300);
+</script>
+</body>
+</html>
